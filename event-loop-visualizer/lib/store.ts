@@ -47,7 +47,17 @@ export const useEventLoopStore = create<Store>((set, get) => ({
   currentDescription: "Ready to run. Click 'Run' to start.",
   code: DEFAULT_CODE,
 
-  setCode: (code) => set({ code }),
+  setCode: (code) => set({
+    code,
+    steps: [],
+    index: 0,
+    callStack: [],
+    microtasks: [],
+    macrotasks: [],
+    logs: [],
+    highlightedLine: undefined,
+    currentDescription: "Code changed. Click 'Play' to run new code."
+  }),
   loadSteps: (steps: Step[]) => set({
     steps,
     index: 0,
@@ -75,6 +85,12 @@ export const useEventLoopStore = create<Store>((set, get) => ({
       switch (step.type) {
         case "PUSH_STACK":
           newState.callStack = [...state.callStack, { id: crypto.randomUUID(), label: step.label }];
+          if (step.removeFromQueue === "MICRO") {
+            newState.microtasks = state.microtasks.slice(1);
+          }
+          if (step.removeFromQueue === "MACRO") {
+            newState.macrotasks = state.macrotasks.slice(1);
+          }
           break;
         case "POP_STACK":
           newState.callStack = state.callStack.slice(0, -1);

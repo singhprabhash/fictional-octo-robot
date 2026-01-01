@@ -149,7 +149,8 @@ export function generateSteps(code: string): Step[] {
         steps.push({
           type: "PUSH_STACK",
           label: "Promise callback",
-          description: "Microtask found! Moving callback from Queue to Call Stack."
+          description: "Microtask found! Moving callback from Queue to Call Stack.",
+          removeFromQueue: "MICRO"
         });
         if (body.type === "BlockStatement") traverse(body.body);
         else processNode(body);
@@ -174,7 +175,8 @@ export function generateSteps(code: string): Step[] {
         steps.push({
           type: "PUSH_STACK",
           label: "setTimeout callback",
-          description: "Macrotask found! Moving callback from Queue to Call Stack."
+          description: "Macrotask found! Moving callback from Queue to Call Stack.",
+          removeFromQueue: "MACRO"
         });
 
         if (body.type === "BlockStatement") traverse(body.body);

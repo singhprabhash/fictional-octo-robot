@@ -36,7 +36,15 @@ const useEventLoopStore = (0, __TURBOPACK__imported__module__$5b$project$5d2f$no
         currentDescription: "Ready to run. Click 'Run' to start.",
         code: DEFAULT_CODE,
         setCode: (code)=>set({
-                code
+                code,
+                steps: [],
+                index: 0,
+                callStack: [],
+                microtasks: [],
+                macrotasks: [],
+                logs: [],
+                highlightedLine: undefined,
+                currentDescription: "Code changed. Click 'Play' to run new code."
             }),
         loadSteps: (steps)=>set({
                 steps,
@@ -68,6 +76,12 @@ const useEventLoopStore = (0, __TURBOPACK__imported__module__$5b$project$5d2f$no
                                 label: step.label
                             }
                         ];
+                        if (step.removeFromQueue === "MICRO") {
+                            newState.microtasks = state.microtasks.slice(1);
+                        }
+                        if (step.removeFromQueue === "MACRO") {
+                            newState.macrotasks = state.macrotasks.slice(1);
+                        }
                         break;
                     case "POP_STACK":
                         newState.callStack = state.callStack.slice(0, -1);
@@ -359,7 +373,8 @@ function generateSteps(code) {
                 steps.push({
                     type: "PUSH_STACK",
                     label: "Promise callback",
-                    description: "Microtask found! Moving callback from Queue to Call Stack."
+                    description: "Microtask found! Moving callback from Queue to Call Stack.",
+                    removeFromQueue: "MICRO"
                 });
                 if (body.type === "BlockStatement") traverse(body.body);
                 else processNode(body);
@@ -386,7 +401,8 @@ function generateSteps(code) {
                 steps.push({
                     type: "PUSH_STACK",
                     label: "setTimeout callback",
-                    description: "Macrotask found! Moving callback from Queue to Call Stack."
+                    description: "Macrotask found! Moving callback from Queue to Call Stack.",
+                    removeFromQueue: "MACRO"
                 });
                 if (body.type === "BlockStatement") traverse(body.body);
                 else processNode(body);

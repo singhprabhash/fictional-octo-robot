@@ -1,5 +1,5 @@
 export type Step =
-  | { type: "PUSH_STACK", label: string, line?: number, description?: string }
+  | { type: "PUSH_STACK", label: string, line?: number, description?: string, removeFromQueue?: "MICRO" | "MACRO" }
   | { type: "POP_STACK", line?: number, description?: string }
   | { type: "ADD_MICROTASK", label: string, line?: number, description?: string }
   | { type: "ADD_MACROTASK", label: string, line?: number, description?: string }
